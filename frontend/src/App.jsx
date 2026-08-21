@@ -1,18 +1,18 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 
 const INITIAL_LISTINGS = [
-  { id: 1, title: "Hack the North 2026", org: "University of Waterloo", type: "Hackathon", difficulty: "Beginner", mode: "In-person", source: "Devpost", color: "#5B4FE3", deadline: "3 days", soon: true, keywords: "frontend hackathon remote" },
-  { id: 2, title: "Codeforces Round 1023 (Div 2)", org: "Codeforces", type: "Contest", difficulty: "Intermediate", mode: "Remote", source: "Codeforces", color: "#B45309", deadline: "tomorrow", soon: true, keywords: "algorithms contest remote" },
-  { id: 3, title: "SWE Intern, Summer 2027", org: "Notion", type: "Internship", difficulty: "Intermediate", mode: "Remote", source: "Greenhouse", color: "#16A34A", deadline: "12 days", soon: false, keywords: "backend frontend remote" },
-  { id: 4, title: "LeetCode Weekly Contest 412", org: "LeetCode", type: "Contest", difficulty: "Beginner", mode: "Remote", source: "LeetCode", color: "#B45309", deadline: "2 days", soon: true, keywords: "algorithms remote" },
-  { id: 5, title: "MLH Local Hack Day", org: "Major League Hacking", type: "Hackathon", difficulty: "Beginner", mode: "In-person", source: "MLH", color: "#5B4FE3", deadline: "9 days", soon: false, keywords: "hackathon ml" },
-  { id: 6, title: "ML Research Intern", org: "Cohere", type: "Internship", difficulty: "Advanced", mode: "Remote", source: "Lever", color: "#16A34A", deadline: "20 days", soon: false, keywords: "ml backend remote" },
-  { id: 7, title: "AtCoder Beginner Contest 402", org: "AtCoder", type: "Contest", difficulty: "Beginner", mode: "Remote", source: "AtCoder", color: "#B45309", deadline: "5 days", soon: true, keywords: "algorithms contest remote" },
-  { id: 8, title: "Frontend Intern", org: "Linear", type: "Internship", difficulty: "Intermediate", mode: "Remote", source: "Ashby", color: "#16A34A", deadline: "15 days", soon: false, keywords: "frontend remote" },
-  { id: 9, title: "ETHGlobal Online", org: "ETHGlobal", type: "Hackathon", difficulty: "Advanced", mode: "Remote", source: "Devpost", color: "#5B4FE3", deadline: "6 days", soon: true, keywords: "hackathon backend remote" },
-  { id: 10, title: "Google Kickstart Round G", org: "Google", type: "Contest", difficulty: "Intermediate", mode: "Remote", source: "HackerEarth", color: "#B45309", deadline: "18 days", soon: false, keywords: "algorithms contest remote" },
-  { id: 11, title: "Backend Intern, Infra Team", org: "Vercel", type: "Internship", difficulty: "Advanced", mode: "Remote", source: "Greenhouse", color: "#16A34A", deadline: "22 days", soon: false, keywords: "backend remote" },
-  { id: 12, title: "HackMIT 2026", org: "MIT", type: "Hackathon", difficulty: "Intermediate", mode: "In-person", source: "Devpost", color: "#5B4FE3", deadline: "30 days", soon: false, keywords: "hackathon frontend" }
+  { id: 1, title: "Hack the North 2026", org: "University of Waterloo", type: "Hackathon", difficulty: "Beginner", mode: "In-person", source: "Devpost", color: "#5B4FE3", deadline: "3 days", soon: true, keywords: "frontend hackathon remote", link: "https://hackthenorth.com" },
+  { id: 2, title: "Codeforces Round 1023 (Div 2)", org: "Codeforces", type: "Contest", difficulty: "Intermediate", mode: "Remote", source: "Codeforces", color: "#B45309", deadline: "tomorrow", soon: true, keywords: "algorithms contest remote", link: "https://codeforces.com" },
+  { id: 3, title: "SWE Intern, Summer 2027", org: "Notion", type: "Internship", difficulty: "Intermediate", mode: "Remote", source: "Greenhouse", color: "#16A34A", deadline: "12 days", soon: false, keywords: "backend frontend remote", link: "https://notion.so/careers" },
+  { id: 4, title: "LeetCode Weekly Contest 412", org: "LeetCode", type: "Contest", difficulty: "Beginner", mode: "Remote", source: "LeetCode", color: "#B45309", deadline: "2 days", soon: true, keywords: "algorithms remote", link: "https://leetcode.com" },
+  { id: 5, title: "MLH Local Hack Day", org: "Major League Hacking", type: "Hackathon", difficulty: "Beginner", mode: "In-person", source: "MLH", color: "#5B4FE3", deadline: "9 days", soon: false, keywords: "hackathon ml", link: "https://mlh.io" },
+  { id: 6, title: "ML Research Intern", org: "Cohere", type: "Internship", difficulty: "Advanced", mode: "Remote", source: "Lever", color: "#16A34A", deadline: "20 days", soon: false, keywords: "ml backend remote", link: "https://cohere.com/careers" },
+  { id: 7, title: "AtCoder Beginner Contest 402", org: "AtCoder", type: "Contest", difficulty: "Beginner", mode: "Remote", source: "AtCoder", color: "#B45309", deadline: "5 days", soon: true, keywords: "algorithms contest remote", link: "https://atcoder.jp" },
+  { id: 8, title: "Frontend Intern", org: "Linear", type: "Internship", difficulty: "Intermediate", mode: "Remote", source: "Ashby", color: "#16A34A", deadline: "15 days", soon: false, keywords: "frontend remote", link: "https://linear.app/careers" },
+  { id: 9, title: "ETHGlobal Online", org: "ETHGlobal", type: "Hackathon", difficulty: "Advanced", mode: "Remote", source: "Devpost", color: "#5B4FE3", deadline: "6 days", soon: true, keywords: "hackathon backend remote", link: "https://ethglobal.com" },
+  { id: 10, title: "Google Kickstart Round G", org: "Google", type: "Contest", difficulty: "Intermediate", mode: "Remote", source: "HackerEarth", color: "#B45309", deadline: "18 days", soon: false, keywords: "algorithms contest remote", link: "https://google.com" },
+  { id: 11, title: "Backend Intern, Infra Team", org: "Vercel", type: "Internship", difficulty: "Advanced", mode: "Remote", source: "Greenhouse", color: "#16A34A", deadline: "22 days", soon: false, keywords: "backend remote", link: "https://vercel.com/careers" },
+  { id: 12, title: "HackMIT 2026", org: "MIT", type: "Hackathon", difficulty: "Intermediate", mode: "In-person", source: "Devpost", color: "#5B4FE3", deadline: "30 days", soon: false, keywords: "hackathon frontend", link: "https://hackmit.org" }
 ];
 
 const QUICK_CHIPS = ['frontend', 'hackathon', 'algorithms', 'backend', 'ml', 'remote'];
@@ -22,12 +22,57 @@ export default function DevBoard() {
   const [location, setLocation] = useState('');
   const [activeChip, setActiveChip] = useState('');
   const [sortBy, setSortBy] = useState('recent');
+  
+  // Real-time states
+  const [listings, setListings] = useState(INITIAL_LISTINGS);
+  const [loading, setLoading] = useState(true);
+  const [syncing, setSyncing] = useState(false);
 
   const [filters, setFilters] = useState({
     types: ['Hackathon', 'Contest', 'Internship'],
     difficulties: ['Beginner', 'Intermediate', 'Advanced'],
     modes: ['Remote', 'In-person'],
   });
+
+  // Fetch opportunities from the backend
+  const fetchOpportunities = async () => {
+    try {
+      setLoading(true);
+      const res = await fetch('/api/opportunities');
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.length > 0) {
+          setListings(data);
+        }
+      }
+    } catch (error) {
+      console.error("Failed to fetch opportunities from backend:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchOpportunities();
+  }, []);
+
+  const handleSync = async () => {
+    try {
+      setSyncing(true);
+      const res = await fetch('/api/sync');
+      if (res.ok) {
+        console.log("Sync initiated");
+        // Wait 3 seconds for backend to sync and refresh data
+        setTimeout(() => {
+          fetchOpportunities();
+        }, 3000);
+      }
+    } catch (error) {
+      console.error("Sync failed:", error);
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   const handleCheckboxChange = (category, value) => {
     setFilters((prev) => {
@@ -53,12 +98,12 @@ export default function DevBoard() {
     const q = query.toLowerCase();
     const loc = location.toLowerCase();
 
-    let result = INITIAL_LISTINGS.filter((item) => {
+    let result = listings.filter((item) => {
       const matchesQ =
         !q ||
         item.title.toLowerCase().includes(q) ||
         item.org.toLowerCase().includes(q) ||
-        item.keywords.includes(q);
+        (item.keywords && item.keywords.toLowerCase().includes(q));
       const matchesLoc = !loc || item.mode.toLowerCase().includes(loc);
       const matchesType = filters.types.includes(item.type);
       const matchesDiff = filters.difficulties.includes(item.difficulty);
@@ -70,11 +115,15 @@ export default function DevBoard() {
     if (sortBy === 'az') {
       result.sort((a, b) => a.title.localeCompare(b.title));
     } else if (sortBy === 'deadline') {
-      result.sort((a, b) => parseInt(a.deadline, 10) - parseInt(b.deadline, 10));
+      result.sort((a, b) => {
+        const aNum = parseInt(a.deadline, 10) || 999;
+        const bNum = parseInt(b.deadline, 10) || 999;
+        return aNum - bNum;
+      });
     }
 
     return result;
-  }, [query, location, filters, sortBy]);
+  }, [listings, query, location, filters, sortBy]);
 
   const getTypeBadgeStyle = (type) => {
     switch (type) {
@@ -95,7 +144,7 @@ export default function DevBoard() {
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-[#FAFAF8]/92 px-6 lg:px-12 py-5 backdrop-blur-md">
         <div className="flex items-center gap-2.25 font-sora text-xl font-800 tracking-tight">
           <span className="h-2.25 w-2.25 rounded-full bg-accent shadow-[0_0_0_4px_#EFEDFC]" />
-          DevBoard
+          BitBoard
         </div>
         <nav className="hidden items-center gap-8.5 md:flex">
           <a href="#" className="text-[14.5px] font-medium text-muted hover:text-ink">Hackathons</a>
@@ -103,9 +152,18 @@ export default function DevBoard() {
           <a href="#" className="text-[14.5px] font-medium text-muted hover:text-ink">Internships</a>
           <a href="#" className="text-[14.5px] font-medium text-muted hover:text-ink">Sources</a>
         </nav>
-        <button className="rounded-lg bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-black">
-          Add a source
-        </button>
+        <div className="flex items-center gap-3">
+          <button 
+            onClick={handleSync}
+            disabled={syncing}
+            className="rounded-lg border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:bg-gray-50 disabled:opacity-50 transition"
+          >
+            {syncing ? 'Syncing...' : 'Sync APIs'}
+          </button>
+          <button className="rounded-lg bg-ink px-5 py-2 text-sm font-semibold text-white transition hover:bg-black">
+            Add a source
+          </button>
+        </div>
       </header>
 
       {/* Hero Section */}
@@ -113,14 +171,14 @@ export default function DevBoard() {
         <div>
           <div className="mb-4.5 flex items-center gap-2 font-mono text-[12.5px] font-semibold uppercase tracking-[0.06em] text-accent">
             <span className="h-0.5 w-[22px] bg-accent" />
-            PULLED FROM 40+ APIS
+            PULLED FROM LIVE APIS
             <span className="h-1.5 w-1.5 rounded-full bg-live animate-blink" />
           </div>
           <h1 className="mb-5 font-sora text-4xl lg:text-[56px] font-extrabold leading-[1.04] tracking-tight">
             Every contest, hackathon &amp; <span className="text-accent">SWE internship</span>, one feed.
           </h1>
           <p className="mb-[30px] max-w-[480px] text-[17px] leading-relaxed text-muted">
-            DevBoard aggregates listings from Codeforces, LeetCode, Devpost, MLH, HackerEarth and 35+ other sources — deduped, tagged, and searchable in one place.
+            BitBoard aggregates listings from Codeforces, LeetCode, Devpost, MLH, LinkedIn, and multiple other sources — deduped, tagged, and searchable in one place.
           </p>
           <div className="mb-10 flex gap-3">
             <button className="rounded-xl bg-accent px-6.5 py-3.5 text-[15px] font-semibold text-white transition hover:bg-[#4c41d1]">
@@ -132,7 +190,7 @@ export default function DevBoard() {
           </div>
           <div className="flex gap-[38px] border-t border-line pt-6.5">
             <div>
-              <b className="block font-mono text-2xl font-semibold">1,280+</b>
+              <b className="block font-mono text-2xl font-semibold">{listings.length}+</b>
               <span className="text-[13px] text-muted">Live listings</span>
             </div>
             <div>
@@ -229,13 +287,13 @@ export default function DevBoard() {
               type="text"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              placeholder="Remote / Onsite / City"
+              placeholder="Remote / In-person"
               className="w-full bg-transparent text-[15px] outline-none placeholder:text-muted"
             />
           </div>
 
           <button
-            onClick={() => {}}
+            onClick={fetchOpportunities}
             className="rounded-xl bg-accent px-6.5 py-2.5 font-semibold text-white transition hover:bg-[#4c41d1]"
           >
             Search
@@ -273,9 +331,9 @@ export default function DevBoard() {
               Type
             </h4>
             {[
-              { label: 'Hackathon', count: 412 },
-              { label: 'Contest', count: 530 },
-              { label: 'Internship', count: 338 },
+              { label: 'Hackathon', count: listings.filter(l => l.type === 'Hackathon').length },
+              { label: 'Contest', count: listings.filter(l => l.type === 'Contest').length },
+              { label: 'Internship', count: listings.filter(l => l.type === 'Internship').length },
             ].map(({ label, count }) => (
               <label key={label} className="flex cursor-pointer items-center justify-between py-[7px] text-[14px] text-ink">
                 <span className="flex items-center gap-[9px]">
@@ -297,9 +355,9 @@ export default function DevBoard() {
               Difficulty
             </h4>
             {[
-              { label: 'Beginner', count: 301 },
-              { label: 'Intermediate', count: 560 },
-              { label: 'Advanced', count: 419 },
+              { label: 'Beginner', count: listings.filter(l => l.difficulty === 'Beginner').length },
+              { label: 'Intermediate', count: listings.filter(l => l.difficulty === 'Intermediate').length },
+              { label: 'Advanced', count: listings.filter(l => l.difficulty === 'Advanced').length },
             ].map(({ label, count }) => (
               <label key={label} className="flex cursor-pointer items-center justify-between py-[7px] text-[14px] text-ink">
                 <span className="flex items-center gap-[9px]">
@@ -321,8 +379,8 @@ export default function DevBoard() {
               Mode
             </h4>
             {[
-              { label: 'Remote', count: 890 },
-              { label: 'In-person', count: 390 },
+              { label: 'Remote', count: listings.filter(l => l.mode === 'Remote').length },
+              { label: 'In-person', count: listings.filter(l => l.mode === 'In-person').length },
             ].map(({ label, count }) => (
               <label key={label} className="flex cursor-pointer items-center justify-between py-[7px] text-[14px] text-ink">
                 <span className="flex items-center gap-[9px]">
@@ -344,7 +402,11 @@ export default function DevBoard() {
         <div>
           <div className="mb-5 flex items-center justify-between">
             <div className="text-[15px]">
-              Showing <b className="font-mono">{filteredListings.length}</b> opportunities
+              {loading ? (
+                <span className="text-muted">Loading live listings...</span>
+              ) : (
+                <>Showing <b className="font-mono">{filteredListings.length}</b> opportunities</>
+              )}
             </div>
             <select
               value={sortBy}
@@ -361,14 +423,24 @@ export default function DevBoard() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {filteredListings.map((item) => (
               <div
-                key={item.id}
+                key={item.id || item._id || item.externalId}
                 className="rounded-2xl border border-line bg-panel p-5 transition duration-150 hover:-translate-y-0.5 hover:border-[#CFCBFA]"
               >
                 <div className="mb-3 flex items-center justify-between">
                   <span className={`rounded-md px-2.25 py-1 font-mono text-[11px] font-bold uppercase tracking-wider ${getTypeBadgeStyle(item.type)}`}>
                     {item.type}
                   </span>
-                  <span className="cursor-pointer text-[13px] text-muted hover:text-ink">☆ Save</span>
+                  <div className="flex items-center gap-2">
+                    <span className="cursor-pointer text-[13px] text-muted hover:text-ink">☆</span>
+                    <a 
+                      href={item.link || '#'} 
+                      target="_blank" 
+                      rel="noopener noreferrer" 
+                      className="cursor-pointer text-[13px] text-accent hover:underline flex items-center gap-0.5"
+                    >
+                      Apply ↗
+                    </a>
+                  </div>
                 </div>
                 <h3 className="mb-1.5 font-sora text-[16.5px] font-semibold leading-snug">{item.title}</h3>
                 <div className="mb-[14px] text-[13.5px] text-muted">
@@ -376,7 +448,7 @@ export default function DevBoard() {
                 </div>
                 <div className="flex items-center justify-between border-t border-[#F1F0EC] pt-3.5">
                   <div className="flex items-center gap-1.5 font-mono text-[11.5px] text-muted">
-                    <span className="h-1.75 w-1.75 rounded-full" style={{ backgroundColor: item.color }} />
+                    <span className="h-1.75 w-1.75 rounded-full" style={{ backgroundColor: item.color || '#5B4FE3' }} />
                     {item.source}
                   </div>
                   <div className={`font-mono text-[12px] font-semibold ${item.soon ? 'text-[#B45309]' : 'text-muted'}`}>
@@ -385,18 +457,26 @@ export default function DevBoard() {
                 </div>
               </div>
             ))}
+            {filteredListings.length === 0 && !loading && (
+              <div className="col-span-2 text-center py-12 text-muted border border-dashed border-line rounded-2xl">
+                No opportunities found matching your filters.
+              </div>
+            )}
           </div>
 
-          <button className="mx-auto mt-[30px] block rounded-xl border border-line bg-transparent px-[30px] py-3 text-[14px] font-semibold transition hover:border-ink">
-            Load more
+          <button 
+            onClick={fetchOpportunities}
+            className="mx-auto mt-[30px] block rounded-xl border border-line bg-transparent px-[30px] py-3 text-[14px] font-semibold transition hover:border-ink"
+          >
+            Refresh List
           </button>
         </div>
       </div>
 
       {/* Footer */}
       <footer className="flex flex-col gap-2.5 border-t border-line px-6 lg:px-12 py-6.5 text-[13px] text-muted md:flex-row md:justify-between">
-        <div>© 2026 DevBoard — no account needed, always free.</div>
-        <div>Data refreshed every 15 minutes from 40+ public APIs</div>
+        <div>© 2026 BitBoard — no account needed, always free.</div>
+        <div>Data refreshed dynamically from live coding platform & job board APIs.</div>
       </footer>
     </div>
   );
